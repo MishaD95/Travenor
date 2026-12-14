@@ -6,4 +6,11 @@
     </style>
 
     <style name="Theme.Travenor" parent="Base.Theme.Travenor" />
+    <style name="RoundedBottomImage">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeBottomLeft">30dp</item>
+        <item name="cornerSizeBottomRight">30dp</item>
+        <item name="cornerSizeTopLeft">0dp</item>
+        <item name="cornerSizeTopRight">0dp</item>
+    </style>
 </resources>
