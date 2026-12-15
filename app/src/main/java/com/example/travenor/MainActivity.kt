@@ -1,81 +1,95 @@
 package com.example.travenor
 
+import android.graphics.Color
 import android.os.Bundle
-import android.view.View
-import android.widget.Button
-import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import kotlin.math.pow
+import androidx.navigation.NavController
+import androidx.navigation.fragment.NavHostFragment
 
-class MainActivity : AppCompatActivity(), View.OnClickListener {
+class MainActivity : AppCompatActivity() {
 
-    private lateinit var etX: EditText
-    private lateinit var etN: EditText
-    private lateinit var tvResult1: TextView
+    private lateinit var navController: NavController
 
-    private lateinit var etInputString: EditText
-    private lateinit var tvResult2: TextView
+    private lateinit var ivNavHome: ImageView
+    private lateinit var tvNavHome: TextView
+    private lateinit var ivNavDetails: ImageView
+    private lateinit var tvNavDetails: TextView
+    private lateinit var ivNavMessages: ImageView
+    private lateinit var tvNavMessages: TextView
+    private lateinit var ivNavProfile: ImageView
+    private lateinit var tvNavProfile: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        etX = findViewById(R.id.etX)
-        etN = findViewById(R.id.etN)
-        tvResult1 = findViewById(R.id.tvResult1)
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        navController = navHostFragment.navController
 
-        etInputString = findViewById(R.id.etInputString)
-        tvResult2 = findViewById(R.id.tvResult2)
+        ivNavHome = findViewById(R.id.ivNavHome)
+        tvNavHome = findViewById(R.id.tvNavHome)
+        ivNavDetails = findViewById(R.id.ivNavDetails)
+        tvNavDetails = findViewById(R.id.tvNavDetails)
+        ivNavMessages = findViewById(R.id.ivNavMessages)
+        tvNavMessages = findViewById(R.id.tvNavMessages)
+        ivNavProfile = findViewById(R.id.ivNavProfile)
+        tvNavProfile = findViewById(R.id.tvNavProfile)
 
-        val btnCalc: Button = findViewById(R.id.btnCalc)
-        val btnNormalize: Button = findViewById(R.id.btnNormalize)
+        // 1. Home
+        findViewById<LinearLayout>(R.id.navHome).setOnClickListener {
+            navigateSafely(R.id.homeFragment)
+            updateBottomBarColors(R.id.navHome)
+        }
 
-        btnCalc.setOnClickListener(this)
-        btnNormalize.setOnClickListener(this)
-    }
+        // 2. calendar -> DetailsFragment
+        findViewById<LinearLayout>(R.id.navDetails).setOnClickListener {
+            navigateSafely(R.id.detailsFragment)
+            updateBottomBarColors(R.id.navDetails)
+        }
 
-    override fun onClick(v: View?) {
-        when (v?.id) {
-            R.id.btnCalc -> calculateSum()
-            R.id.btnNormalize -> normalizeText()
+        // 3. Центральна кнопка пошуку -> DetailsFragment
+        findViewById<ImageView>(R.id.btnNavSearch).setOnClickListener {
+            navigateSafely(R.id.detailsFragment)
+            updateBottomBarColors(R.id.navDetails)
+        }
+
+        // 4. Messages -> MessagesFragment
+        findViewById<LinearLayout>(R.id.navMessages).setOnClickListener {
+            navigateSafely(R.id.messagesFragment)
+            updateBottomBarColors(R.id.navMessages)
+        }
+
+        // 5. Profile -> UsersFragment
+        findViewById<LinearLayout>(R.id.navProfile).setOnClickListener {
+            navigateSafely(R.id.usersFragment)
+            updateBottomBarColors(R.id.navProfile)
         }
     }
 
-    // Завдання 1: Сума (x - k)^(k + 1) / k! від k = 1 до n
-    private fun calculateSum() {
-        val xStr = etX.text.toString()
-        val nStr = etN.text.toString()
-
-        if (xStr.isEmpty() || nStr.isEmpty()) {
-            tvResult1.text = "Помилка: заповніть обидва поля!"
-            return
+    private fun navigateSafely(destinationId: Int) {
+        if (navController.currentDestination?.id != destinationId) {
+            navController.navigate(destinationId)
         }
-
-        val x = xStr.toDouble()
-        val n = nStr.toInt()
-
-        if (n < 1) {
-            tvResult1.text = "Помилка: n має бути >= 1"
-            return
-        }
-
-        var sum = 0.0
-        var factorial = 1.0
-
-        for (k in 1..n) {
-            factorial *= k
-            val numerator = (x - k).pow(k + 1)
-            sum += numerator / factorial
-        }
-
-        tvResult1.text = String.format("Результат: %.4f", sum)
     }
 
-    // Завдання 2: Видалення пробілів на початку/в кінці та заміна кількох пробілів на один
-    private fun normalizeText() {
-        val rawText = etInputString.text.toString()
-        val normalized = rawText.trim().replace(Regex("\\s+"), " ")
-        tvResult2.text = "Нормований рядок:\n\"$normalized\""
+    private fun updateBottomBarColors(activeId: Int) {
+        val activeColor = Color.parseColor("#24BAEC")
+        val inactiveColor = Color.parseColor("#7D848D")
+
+        ivNavHome.setColorFilter(if (activeId == R.id.navHome) activeColor else inactiveColor)
+        tvNavHome.setTextColor(if (activeId == R.id.navHome) activeColor else inactiveColor)
+
+        ivNavDetails.setColorFilter(if (activeId == R.id.navDetails) activeColor else inactiveColor)
+        tvNavDetails.setTextColor(if (activeId == R.id.navDetails) activeColor else inactiveColor)
+
+        ivNavMessages.setColorFilter(if (activeId == R.id.navMessages) activeColor else inactiveColor)
+        tvNavMessages.setTextColor(if (activeId == R.id.navMessages) activeColor else inactiveColor)
+
+        ivNavProfile.setColorFilter(if (activeId == R.id.navProfile) activeColor else inactiveColor)
+        tvNavProfile.setTextColor(if (activeId == R.id.navProfile) activeColor else inactiveColor)
     }
 }
